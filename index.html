@@ -43,7 +43,9 @@ button{font:inherit;font-size:11px;padding:4px 9px;margin:2px 4px 2px 0;border:1
 #log{position:fixed;right:10px;bottom:10px;width:min(360px,90vw);max-height:50vh;overflow:auto;background:var(--pn);border:2px solid var(--ac);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--ac);z-index:5}#log[hidden]{display:none}#log .vh{position:sticky;top:-6px;background:var(--pn)}
 .scr{position:fixed;inset:0;z-index:6;background:linear-gradient(rgba(10,8,4,.55),rgba(10,8,4,.55)),var(--bgimg) center/cover;color:#f6ead2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(24px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto;box-sizing:border-box}.scr[hidden]{display:none}
 #ti{justify-content:center}#ti h2{letter-spacing:.15em;margin:0}.big{font-size:16px;padding:12px 40px;min-width:220px;margin:0}
-#dl{width:min(760px,100%)}.dr{color:var(--tx);display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;margin-bottom:6px}.dr small{color:var(--ac)}.ct{display:flex;align-items:center;gap:6px;white-space:nowrap}.ct b{min-width:22px;text-align:center;font-size:16px}
+#dl{width:min(760px,100%)}.dr{color:var(--tx);display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;margin-bottom:6px}.dr small{color:var(--ac)}
+.cd.ill{background-image:linear-gradient(rgba(0,0,0,0) 30%,rgba(0,0,0,.7)),var(--ill);background-size:cover;background-position:center}.cd.ill b{background:rgba(0,0,0,.55);color:#fff;border-radius:3px;padding:1px 14px 1px 3px}.cd.ill small{color:#ffd98a;text-shadow:0 1px 2px #000}.cd.ill em{color:#fff;text-shadow:0 1px 3px #000}.cd.ill i{color:#ffd98a;text-shadow:0 1px 2px #000}
+.ilimg{display:block;max-width:100%;max-height:110px;margin:0 auto 4px;border-radius:6px;object-fit:contain}.fit .ilimg{max-height:70px}.dth{flex:none;width:42px;height:58px;object-fit:cover;border-radius:4px}.ct{display:flex;align-items:center;gap:6px;white-space:nowrap}.ct b{min-width:22px;text-align:center;font-size:16px}
 #dsl{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}#dsl button.on{background:var(--ac);color:var(--bg)}#dsr{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}#dsr input,#dsr select{font:inherit;padding:3px 6px;border:1px solid var(--ac);border-radius:6px;background:var(--cd);color:var(--tx)}
 #dnm{font:inherit;padding:4px 8px;border:1px solid var(--ac);border-radius:6px;background:var(--cd);color:var(--tx)}
 button:disabled{opacity:.4;cursor:default}
@@ -59,7 +61,7 @@ button:disabled{opacity:.4;cursor:default}
 <div id="log" hidden><div class="vh"><b>ログ</b><button id="logx">閉じる</button></div><div id="logc"></div></div>
 <div id="vw" hidden><div class="vh"><b id="vh"></b><button id="vx">閉じる</button></div><div id="vc" class="r"></div></div>
 <div id="end" hidden><b></b><div id="ewait" hidden style="font-size:14px"></div><div><button id="eagain" onclick="againBtn()">もう一度</button><button onclick="titleBtn()">タイトルへ</button></div></div>
-<div id="ti" class="scr"><h2>⚗ アトリエカードゲーム</h2><div id="tc"></div><div id="tinf"></div><button id="bstart" class="big">ゲーム開始</button><button id="bdeck" class="big">デッキ作成</button><button id="bonline" class="big">オンライン対戦</button></div>
+<div id="ti" class="scr"><h2>⚗ アトリエカードゲーム</h2><div id="tc"></div><div id="tinf"></div><button id="bstart" class="big">ゲーム開始</button><button id="bdeck" class="big">デッキ作成</button><button id="bonline" class="big">オンライン対戦</button><div id="imgrow"><button id="bimg">画像フォルダを選ぶ</button> <span id="imgmsg"></span><input type="file" id="imgin" webkitdirectory multiple hidden></div></div>
 <div id="on" class="scr" hidden><h2>オンライン対戦</h2><div id="onmsg"></div><div id="ocode" style="font-size:44px;letter-spacing:.25em;font-weight:700"></div>
 <div id="onbtn"><button id="ohost" class="big">部屋を作る</button><button id="ojoin" class="big">部屋に参加する</button></div>
 <div id="ojf" hidden><input id="oin" maxlength="6" placeholder="合言葉" style="font:inherit;font-size:20px;width:8em;padding:6px;text-transform:uppercase"><button id="ogo">参加</button></div>
@@ -345,10 +347,36 @@ $('#act').onclick=()=>{if(NETG){if(sel&&ui.mode&&!ui.cands){netSend({t:ui.mode==
 $('#act2').onclick=()=>{if(!sel||ui.cands)return;if(NETG){netSend({t:'act',u:sel.uid});sel=null;render();return}if(busy)return;const c=sel;run(()=>activate(ME,c))};
 $('#next').onclick=()=>{if(NETG){if(!ui.cands&&ui.mode)netSend({t:'next'});return}if(!busy&&!ui.cands&&ui.mr)ui.mr(null)};
 $('#cancel').onclick=()=>{if(ui.cands){const r=ui.pr;ui.cands=null;r(null);render()}};
+const ILX={'バックリザードダンサー':'熱風の踊り子　リザードダンサー','熱風のボス　スカーファイア':'熱風のボススカーファイア','熱風の大災害　ボルケーノハリケーン':'熱風の大災害ボルケーノハリケーン','熱風の飛来物':'熱風の大災害ボルケーノハリケーン','世界魔法社の事務職':'世界魔法社の研究職','世界魔法社　本社ビル':'世界魔法社の本社ビル'};
+// ---- イラスト：カード名と同じ名前の画像を使う（拡張子・空白は無視、全角半角は同一視） ----
+// 画像一覧の渡し方：①images.js（画像リスト作成.html で作成）②タイトル画面の「画像フォルダを選ぶ」
+// 一覧がないときは、下の名前のフォルダから「カード名.png」を直接探す
+const IL_BASE=['カードファイル','カードデザイン',''];
+const ILS={},ILU={};let ILB=null,ilT=0,ILIDX=null,ILPICK=0,ILOBJ=[];
+const nk=s=>(s||'').normalize('NFKC').replace(/[〜～∼]/g,'~').replace(/\s+/g,'').toLowerCase();
+const ilPath=c=>ILU[c.n];
+function ilIndex(items){ILIDX={};for(const it of items){const b=nk(it.path.split('/').pop().replace(/\.[^.]+$/,''));(ILIDX[b]=ILIDX[b]||[]).push(it)}for(const k in ILS)delete ILS[k];for(const k in ILU)delete ILU[k];ilSched()}
+function ilCands(c){
+ const ns=[c.n];if(ILX[c.n])ns.push(ILX[c.n]);
+ if(ILIDX){const u=[];for(const n of ns)for(const it of(ILIDX[nk(n)]||[]).slice().sort((a,b)=>(b.path.includes(c.at+'属性')?1:0)-(a.path.includes(c.at+'属性')?1:0)))u.push({u:it.url});return u}
+ const ats=[c.at,...['火','水','木'].filter(a=>a!=c.at)].filter(Boolean),u=[];
+ for(const n of ns)for(const b of(ILB!=null?[ILB]:IL_BASE))for(const a of ats)u.push({b,u:encodeURI((b?b+'/':'')+a+'属性/'+n+'.png')});
+ return u}
+function ilOk(c){
+ if(!c||!c.n||typeof Image=='undefined')return false;
+ const k=c.n,st=ILS[k];
+ if(st===undefined){
+  ILS[k]=2;const us=ilCands(c);
+  const tryN=i=>{if(i>=us.length){ILS[k]=0;return}const im=new Image();im.onload=()=>{ILS[k]=1;ILU[k]=us[i].u;if(!ILIDX&&ILB==null)ILB=us[i].b;ilSched()};im.onerror=()=>tryN(i+1);im.src=us[i].u};
+  tryN(0);return false}
+ return st===1}
+function ilLoadManifest(){if(typeof document=='undefined'||!document.head)return;const sc=document.createElement('script');sc.src='images.js';sc.onload=()=>{if(Array.isArray(window.IMAGE_LIST)&&!ILPICK)ilIndex(window.IMAGE_LIST.map(p=>({path:p,url:encodeURI(p)})))};sc.onerror=()=>{};document.head.appendChild(sc)}
+function ilSched(){clearTimeout(ilT);ilT=setTimeout(()=>{render();if(!$('#dk').hidden)dkRender()},60)}
 function cardEl(c,o,z){
  const e=document.createElement('div'),m=['fu','gy','dis','ld'].includes(z);
  e.className=`cd ${c.t}${m?' mini':''}${c.tired?' tr':''}${c.spent?' sp':''}${c.prep?' pp':''}${ui.cands&&ui.cands.includes(c)?' hl':''}${sel==c?' sel':''}`;
  if(z=='hand'&&o!=ME){e.className='cd back';return e}
+ if(ilOk(c)){e.className+=' ill';e.style.setProperty('--ill','url("'+ilPath(c)+'")')}
  const st=(c.tired?'疲労 ':'')+(c.prep?'準備 ':'')+(c.hid?'隠匿 ':'')+(c.u?'使用状態 ':'')+(c.birth&&c.bt!=null?'誕生まで'+Math.max(0,3-c.bt)+'回 ':'');
  e.innerHTML=`<b>${AT[c.at]||''}${c.n}</b><i>${c.c||''}</i><small>${c.k.join('・')}${c.eq.length?' ＋'+c.eq.map(q=>q.n).join(','):''}${c.under.length?' 進化済':''} ${st}</small>${c.t=='生物'?`<em>${atk(c)}</em>`:''}`;
  e.onclick=()=>click(c,o,z);return e}
@@ -384,7 +412,7 @@ function render(){
  const m=ui.mode,me=G.turn==ME&&!G.over;
  $('#ph').innerHTML=['開始','引き','動力','主要','攻撃','終了'].map(p=>`<span class="${p==G.ph?'on':''}">${p}</span>`).join('');
  const c=ui.cands?null:sel,H={fu:'動力段階：手札を1枚選んで炉に置けます（置かずに進むことも可）',main:'主要段階：手札のカードを選んで使用します',atk:'攻撃段階：盤面の生物を選んで攻撃します'};
- $('#inf').innerHTML=ui.cands?'▶ '+ui.msg:c?`<b>${c.n}</b>　${c.t}${c.r?'　'+c.r:''}${c.c?'　生贄：自分の炉のカード'+c.c+'枚を疲労状態にする':'　コスト無し'}${c.t=='生物'?'　攻撃力'+atk(c):''}<br>${c.x}${c.man?'<br>【発動】主要段階に「発動する」ボタンで発動（自分の番で1回）':''}${c.k.map(k=>`<br>【${k}】${KW[k]}`).join('')}`:(me&&m?H[m]:G.turn!=ME?'相手の番です…':'');
+ $('#inf').innerHTML=ui.cands?'▶ '+ui.msg:c?`${ilOk(c)?`<img class="ilimg" src="${ilPath(c)}">`:''}<b>${c.n}</b>　${c.t}${c.r?'　'+c.r:''}${c.c?'　生贄：自分の炉のカード'+c.c+'枚を疲労状態にする':'　コスト無し'}${c.t=='生物'?'　攻撃力'+atk(c):''}<br>${c.x}${c.man?'<br>【発動】主要段階に「発動する」ボタンで発動（自分の番で1回）':''}${c.k.map(k=>`<br>【${k}】${KW[k]}`).join('')}`:(me&&m?H[m]:G.turn!=ME?'相手の番です…':'');
  const ok=me&&!busy&&!ui.cands&&c;
  $('#act').hidden=!(ok&&((m=='fu'||m=='main')&&ui.z=='hand'&&ui.o==ME||m=='main'&&ui.z=='vw'&&ui.o==ME&&G.p[ME].fu.includes(c)&&G.p[ME].ld.some(b=>b.ffu&&b.ffu(c))||m=='atk'&&ui.z=='bd'&&ui.o==ME&&c.t=='生物'&&canAtk(c)));
  $('#act').textContent=m=='fu'?'炉に置く':m=='main'?'使用する':'攻撃する';
@@ -525,7 +553,7 @@ function dkRender(){
  const dl=$('#dl');dl.innerHTML='';
  const fq=$('#fq').value.trim(),fa=$('#fa').value,fr=$('#fr').value.trim(),ft=$('#ft').value,nz=x=>x.replace(/[\s\u3000]/g,''),list=L.filter(([n0,c])=>(!fq||nz(c.n).includes(nz(fq)))&&(!fa||c.at==fa)&&(!fr||rc(c,fr))&&(!ft||c.t==ft));$('#fn').textContent=`${list.length}件`;
  list.forEach(([n0,c])=>{const v=W[c.n]||0,r=document.createElement('div');r.className='dr';
-  r.innerHTML=`<div><b>${c.n}</b>　${c.t}${c.r?'　'+c.r:''}${c.t=='生物'?'　攻撃力'+c.a:''}<br><small>${c.x}</small></div><div class="ct"><button>−</button><b>${v}</b><button>＋</button></div>`;
+  r.innerHTML=`${ilOk(c)?`<img class="dth" src="${ilPath(c)}">`:''}<div style="flex:1"><b>${c.n}</b>　${c.t}${c.r?'　'+c.r:''}${c.t=='生物'?'　攻撃力'+c.a:''}<br><small>${c.x}</small></div><div class="ct"><button>−</button><b>${v}</b><button>＋</button></div>`;
   const[m,p]=r.querySelectorAll('button');m.onclick=()=>{if(v>0){W[c.n]=v-1;dkRender()}};p.onclick=()=>{if(v<4&&tot()<40){W[c.n]=v+1;dkRender()}};
   dl.append(r)})}
 $('#bstart').onclick=()=>{closeNet();$('#ti').hidden=1;start()};
@@ -541,5 +569,8 @@ function fit(){const st=$('#stage'),g=$('#g'),W=st.clientWidth,H=st.clientHeight
  g.style.transform=small?`translate(${(W-880*Math.min(W/880,H/480))/2}px,${(H-480*Math.min(W/880,H/480))/2}px) scale(${Math.min(W/880,H/480)})`:'';
  document.body.classList.toggle('portrait',small&&H>W)}
 addEventListener('resize',fit);addEventListener('orientationchange',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+$('#bimg').onclick=()=>$('#imgin').click();
+$('#imgin').onchange=()=>{const fs=[...$('#imgin').files].filter(f=>/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name));ILOBJ.forEach(u=>URL.revokeObjectURL(u));ILOBJ=fs.map(f=>URL.createObjectURL(f));ILPICK=1;ilIndex(fs.map((f,i)=>({path:f.webkitRelativePath||f.name,url:ILOBJ[i]})));$('#imgmsg').textContent=`画像${fs.length}枚を読み込みました`};
+ilLoadManifest();
 fit();showTitle();
 </script></body></html>
